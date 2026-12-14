@@ -1,89 +1,38 @@
 import { motion, useInView } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 
-const projects = [
-  { n: '01', title: 'MAGI: Real Time LSE Recognition', sub: 'AI Model · 2026', tech: 'React / Python', href: 'https://github.com/PabloG03/MAGI-Real-Time-LSE-Recognition.git' },
-]
+const project = {
+  title: 'MAGI',
+  subtitle: 'Real-time LSE recognition',
+  description: 'A real-time sign language recognition project combining a React interface with a Python-based AI model.',
+  year: '2026',
+  tech: ['React', 'Python', 'AI / ML'],
+  href: 'https://github.com/PabloG03/MAGI-Real-Time-LSE-Recognition.git',
+}
 
-function ProjectRow({ project, index, isInView }) {
-  const [hovered, setHovered] = useState(false)
-
+function ProjectArtwork() {
   return (
-    <motion.a
-      className="project-row"
-      href={project.href}
-      initial={{ opacity: 0, y: 24 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.07, ease: [0.16, 1, 0.3, 1] }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        display: 'grid', gridTemplateColumns: '3rem 1fr auto auto',
-        alignItems: 'center', gap: '2rem', padding: '1.8rem 0',
-        borderBottom: '1px solid rgba(0,0,0,0.1)',
-        textDecoration: 'none', position: 'relative', overflow: 'hidden',
-      }}
-    >
-      {/* Fill wipe — the P5 hover slam */}
-      <motion.div
-        animate={{ scaleX: hovered ? 1 : 0 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        style={{
-          position: 'absolute', inset: 0, background: 'var(--ink)',
-          transformOrigin: 'left', zIndex: 0,
-        }}
-      />
-
-      <span style={{
-        fontFamily: 'var(--font-display)', fontSize: '0.8rem', fontWeight: 800,
-        color: hovered ? 'var(--paper)' : 'var(--muted)',
-        position: 'relative', zIndex: 1, transition: 'color 0.3s',
-      }}>
-        {project.n}
-      </span>
-
-      <span style={{
-        fontFamily: 'var(--font-display)', fontSize: 'clamp(1.3rem, 2.5vw, 2rem)',
-        fontWeight: 800, position: 'relative', zIndex: 1,
-        letterSpacing: '-0.02em',
-        color: hovered ? 'var(--paper)' : 'var(--ink)',
-        transition: 'color 0.3s',
-      }}>
-        {project.title}
-        <em style={{
-          fontStyle: 'normal', fontSize: '0.75rem',
-          fontFamily: 'var(--font-body)', fontWeight: 400,
-          color: hovered ? 'rgba(245,242,237,0.5)' : 'var(--muted)',
-          marginLeft: '0.75rem', letterSpacing: '0.05em', verticalAlign: 'middle',
-          transition: 'color 0.3s',
-        }}>
-          {project.sub}
-        </em>
-      </span>
-
-      <span style={{
-        fontSize: '0.62rem', letterSpacing: '0.14em', textTransform: 'uppercase',
-        padding: '0.35rem 0.8rem',
-        border: `1px solid ${hovered ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)'}`,
-        position: 'relative', zIndex: 1,
-        color: hovered ? 'rgba(245,242,237,0.7)' : 'var(--muted)',
-        transition: 'color 0.3s, border-color 0.3s',
-      }}>
-        {project.tech}
-      </span>
-
-      <motion.span
-        animate={{ rotate: hovered ? -45 : 0 }}
-        transition={{ duration: 0.3 }}
-        style={{
-          fontSize: '1.2rem', position: 'relative', zIndex: 1,
-          color: hovered ? 'var(--paper)' : 'var(--muted)',
-          transition: 'color 0.3s',
-        }}
-      >
-        ↗
-      </motion.span>
-    </motion.a>
+    <div className="project-artwork" aria-hidden="true">
+      <div className="project-artwork-meta">
+        <span>PGP — INTERACTIVE SYSTEMS</span>
+        <span>LP / 001</span>
+      </div>
+      <div className="project-signal">
+        <svg viewBox="0 0 600 260" role="presentation">
+          <path pathLength="1" d="M0 130h80l22-54 36 107 42-153 42 204 40-129 30 55h40l28-90 36 130 40-158 34 88h50l28-58 24 58h42" />
+          <path pathLength="1" className="signal-secondary" d="M0 190h115l26-28 25 40 34-66 37 88 34-34h70l27-40 29 60 41-74 31 54h80" />
+        </svg>
+        <div className="signal-index"><span>LIVE INPUT</span><strong>01—24</strong></div>
+      </div>
+      <div className="project-artwork-title">
+        <span>REAL-TIME / SIGN LANGUAGE</span>
+        <strong>MAGI</strong>
+      </div>
+      <div className="project-artwork-footer">
+        <span>Recognition, made visible.</span>
+        <span>2026</span>
+      </div>
+    </div>
   )
 }
 
@@ -92,51 +41,48 @@ export default function Work() {
   const isInView = useInView(ref, { once: true, margin: '-80px' })
 
   return (
-    <section id="work" className="work-section" ref={ref} style={{
-      background: 'var(--surface)', padding: '6rem 3rem',
-    }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '4rem' }}>
+    <section id="work" className="work-section" ref={ref}>
+      <div className="work-heading">
         <div>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6 }}
-            style={{ fontSize: '0.65rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: '1rem' }}
-          >
-            Main projects
-          </motion.p>
-          <motion.h2
-            initial={{ opacity: 0, y: 24 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.07, ease: [0.16, 1, 0.3, 1] }}
-            style={{
-              fontFamily: 'var(--font-display)', fontSize: 'clamp(2.5rem, 5vw, 4.5rem)',
-              fontWeight: 800, lineHeight: 0.95, letterSpacing: '-0.04em',
-            }}
-          >
-            Selected<br />Work
-          </motion.h2>
+          <p className="section-eyebrow"><span>Side A / 01</span> Selected work</p>
+          <h2>Built to<br /><em>connect.</em></h2>
         </div>
-        <motion.a
-          href="#"
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          style={{
-            fontSize: '0.7rem', letterSpacing: '0.15em', textTransform: 'uppercase',
-            color: 'var(--muted)', textDecoration: 'none', transition: 'color 0.2s',
-          }}
-          onMouseEnter={e => e.currentTarget.style.color = 'var(--ink)'}
-          onMouseLeave={e => e.currentTarget.style.color = 'var(--muted)'}
-        >
-          See all  →
-        </motion.a>
+        <p className="work-intro">
+          A closer look at a project built around communication,
+          computer vision and real-time interaction.
+        </p>
       </div>
 
-      <div>
-        {projects.map((p, i) => (
-          <ProjectRow key={p.n} project={p} index={i} isInView={isInView} />
-        ))}
+      <motion.a
+        className="featured-project"
+        href={project.href}
+        target="_blank"
+        rel="noreferrer"
+        initial={{ opacity: 0, y: 30 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <ProjectArtwork />
+        <div className="featured-project-copy">
+          <div className="project-number"><span>Featured release</span><span>{project.year} / 01</span></div>
+          <div className="project-main-copy">
+            <p className="project-type">AI / COMPUTER VISION</p>
+            <h3>{project.title}</h3>
+            <h4>{project.subtitle}</h4>
+            <p className="project-description">{project.description}</p>
+          </div>
+          <div className="project-footer">
+            <div className="project-tags">
+              {project.tech.map(tag => <span key={tag}>{tag}</span>)}
+            </div>
+            <span className="project-open">View project <b aria-hidden="true">↗</b></span>
+          </div>
+        </div>
+      </motion.a>
+
+      <div className="work-footerline">
+        <span>One project at a time, made with intention.</span>
+        <span>END OF SIDE A <i>✳</i></span>
       </div>
     </section>
   )

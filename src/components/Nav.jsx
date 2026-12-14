@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { triggerWipe } from './PageWipe'
 
 const links = [
-  { label: 'About', href: '#about' },
   { label: 'Work', href: '#work' },
+  { label: 'About', href: '#about' },
+  { label: 'Experience', href: '#experience' },
   { label: 'Skills', href: '#skills' },
   { label: 'Contact', href: '#contact' },
 ]
@@ -45,11 +46,11 @@ export default function Nav() {
         }}
       >
         <span style={{
-          width: 23, height: 23, borderRadius: '50%', background: 'var(--ink)',
-          border: '4px solid var(--accent)', boxShadow: '0 0 0 1px var(--ink)',
+          width: 23, height: 23, borderRadius: '2px', background: 'var(--ink)',
+          border: '4px solid var(--accent)', boxShadow: '5px 5px 0 var(--magenta)',
           display: 'inline-block',
         }} />
-        PGP / SYSTEM
+        PABLO GARCIA
       </a>
       <div style={{ display: 'flex', gap: 'clamp(0.8rem, 2.5vw, 2.5rem)', alignItems: 'center' }}>
         {links.map(({ label, href }) => (
@@ -69,7 +70,7 @@ export default function Nav() {
         ))}
         <div title="Broadcast online" style={{
           width: 8, height: 8, background: 'var(--accent)', borderRadius: '50%',
-          boxShadow: '0 0 0 4px rgba(216,240,74,0.2), 0 0 14px rgba(216,240,74,0.7)',
+          boxShadow: '0 0 0 4px rgba(184,167,255,0.18), 0 0 14px rgba(184,167,255,0.5)',
         }} />
       </div>
     </nav>

@@ -15,7 +15,7 @@ const data = {
       company: 'Python developer and data analysis',
       date: '2026 — 2026',
       desc: 'Data analysis and automation scripts development using Python, processing datasets and extracting insights within an academic and research framework.',
-      tags: ['Pythob'],
+      tags: ['Python'],
     },
   ],
   edu: [
@@ -91,6 +91,7 @@ function Card({ item, index }) {
 
   return (
     <motion.div
+      className="experience-timeline-card"
       layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -170,6 +171,7 @@ function LanguageCard({ item, index }) {
 
   return (
     <motion.div
+      className="experience-timeline-card"
       layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -360,9 +362,10 @@ export default function Experience() {
           </div>
 
           {/* Cards */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+          <div className="experience-timeline">
             <AnimatePresence mode="wait">
               <motion.div
+                className="experience-timeline-list"
                 key={active}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}

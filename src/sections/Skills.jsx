@@ -102,6 +102,177 @@ function NoiseCanvas() {
   )
 }
 
+function SkillsGradientAscii() {
+  const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const host = canvas.parentElement
+    if (!host) throw new Error('Skills gradient ASCII requires a parent element.')
+
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Skills gradient ASCII could not initialize a 2D canvas context.')
+
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const pointer = { x: -1000, y: -1000 }
+    const glyphs = ['.', ':', ';', '+', '=', '*', '#', '♪', '♫', '♬', '♩', '♯']
+    const palette = [
+      [184, 167, 255],
+      [133, 220, 224],
+      [242, 167, 184],
+      [251, 191, 36],
+    ]
+    let width = 0
+    let height = 0
+    let frame = 0
+    let lastDraw = 0
+
+    const draw = timestamp => {
+      const time = motionPreference.matches ? 0 : timestamp * 0.001
+      const cellWidth = 18
+      const cellHeight = 25
+      const columns = Math.ceil(width / cellWidth)
+      const rows = Math.ceil(height / cellHeight)
+      const glows = [
+        {
+          x: width * (0.72 + Math.sin(time * 0.24) * 0.08),
+          y: height * (0.14 + Math.cos(time * 0.3) * 0.04),
+          rx: width * 0.46,
+          ry: height * 0.24,
+        },
+        {
+          x: width * (0.22 + Math.cos(time * 0.2) * 0.07),
+          y: height * (0.62 + Math.sin(time * 0.18) * 0.06),
+          rx: width * 0.42,
+          ry: height * 0.3,
+        },
+        {
+          x: width * (0.8 + Math.sin(time * 0.16) * 0.06),
+          y: height * 0.86,
+          rx: width * 0.38,
+          ry: height * 0.24,
+        },
+      ]
+
+      context.clearRect(0, 0, width, height)
+      context.font = '15px ui-monospace, SFMono-Regular, Menlo, monospace'
+      context.textBaseline = 'middle'
+
+      for (let row = 0; row < rows; row += 1) {
+        for (let column = 0; column < columns; column += 1) {
+          const x = (column + 0.5) * cellWidth
+          const y = (row + 0.5) * cellHeight
+          const glow = glows.reduce((strongest, source) => {
+            const dx = (x - source.x) / source.rx
+            const dy = (y - source.y) / source.ry
+            return Math.max(strongest, Math.exp(-(dx * dx + dy * dy) * 2.2))
+          }, 0)
+          const wave = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(x * 0.018 - time * 1.5 + Math.sin(y * 0.012) * 0.7))
+          const pointerDistance = Math.hypot(x - pointer.x, y - pointer.y)
+          const pointerGlow = Math.max(0, 1 - pointerDistance / 150)
+          const intensity = Math.min(1, glow * (0.68 + wave * 0.75) + pointerGlow * 0.85)
+          const noise = Math.abs(Math.sin(column * 127.1 + row * 311.7 + Math.floor(time * 7) * 17.3))
+
+          if (intensity < 0.08 + noise * 0.1) continue
+
+          const colorPosition = ((column / Math.max(columns - 1, 1)) + time * 0.035) % 1
+          const colorIndex = colorPosition * (palette.length - 1)
+          const colorStart = Math.floor(colorIndex)
+          const colorMix = colorIndex - colorStart
+          const startColor = palette[colorStart]
+          const endColor = palette[Math.min(colorStart + 1, palette.length - 1)]
+          const color = startColor.map((channel, index) =>
+            Math.round(channel + (endColor[index] - channel) * colorMix),
+          )
+          const textZone = y < 360 && x < (width < 600 ? width : 560)
+          const textFade = textZone ? 0 : 1
+          const scramble = pointerGlow > 0.12
+          const glyphIndex = scramble
+            ? Math.floor(noise * glyphs.length)
+            : Math.min(glyphs.length - 1, Math.floor(Math.pow(intensity, 0.72) * glyphs.length))
+
+          context.fillStyle = `rgba(${color.join(',')},${Math.min(0.88, 0.18 + intensity * 0.7) * textFade})`
+          context.fillText(glyphs[glyphIndex], x, y)
+        }
+      }
+    }
+
+    const animate = timestamp => {
+      if (timestamp - lastDraw >= 33) {
+        draw(timestamp)
+        lastDraw = timestamp
+      }
+      if (!motionPreference.matches) frame = requestAnimationFrame(animate)
+    }
+
+    const resize = () => {
+      const bounds = host.getBoundingClientRect()
+      width = bounds.width
+      height = bounds.height
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25)
+      canvas.width = Math.round(width * pixelRatio)
+      canvas.height = Math.round(height * pixelRatio)
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+      cancelAnimationFrame(frame)
+      lastDraw = 0
+      draw(motionPreference.matches ? 0 : performance.now())
+      if (!motionPreference.matches) frame = requestAnimationFrame(animate)
+    }
+
+    const onPointerMove = event => {
+      if (motionPreference.matches || event.pointerType === 'touch') return
+      const bounds = host.getBoundingClientRect()
+      pointer.x = event.clientX - bounds.left
+      pointer.y = event.clientY - bounds.top
+    }
+    const onPointerLeave = () => {
+      pointer.x = -1000
+      pointer.y = -1000
+    }
+    const onMotionPreferenceChange = () => {
+      cancelAnimationFrame(frame)
+      lastDraw = 0
+      if (motionPreference.matches) draw(0)
+      else frame = requestAnimationFrame(animate)
+    }
+
+    const observer = new ResizeObserver(resize)
+    observer.observe(host)
+    host.addEventListener('pointermove', onPointerMove, { passive: true })
+    host.addEventListener('pointerleave', onPointerLeave)
+    motionPreference.addEventListener('change', onMotionPreferenceChange)
+    resize()
+
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      host.removeEventListener('pointermove', onPointerMove)
+      host.removeEventListener('pointerleave', onPointerLeave)
+      motionPreference.removeEventListener('change', onMotionPreferenceChange)
+    }
+  }, [])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="skills-gradient-ascii"
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        zIndex: 2,
+        opacity: 0.94,
+        pointerEvents: 'none',
+        mixBlendMode: 'screen',
+      }}
+    />
+  )
+}
+
 // ─── Partículas flotantes ─────────────────────────────────────────────────────
 
 function Particles() {
@@ -214,6 +385,25 @@ function VinylDisc({ side, color, isHovered, activeTrack, blockIndex, isInView }
       transition={{ duration: 0.8, delay: blockIndex * 0.12, ease: [0.16, 1, 0.3, 1] }}
       style={{ width: 100, height: 100, flexShrink: 0, position: 'relative' }}
     >
+      <svg
+        className="skills-circle-type"
+        viewBox="0 0 120 120"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <path
+            id={`skills-circle-${blockIndex}`}
+            d="M 60 60 m 0 -52 a 52 52 0 1 1 0 104 a 52 52 0 1 1 0 -104"
+          />
+        </defs>
+        <text>
+          <textPath href={`#skills-circle-${blockIndex}`}>
+            TOOLS · SKILLS · IN ROTATION · TOOLS · SKILLS · IN ROTATION ·
+          </textPath>
+        </text>
+      </svg>
+
       {/* Contenedor Giratorio Integral */}
       <div
         ref={divRef}
@@ -496,6 +686,22 @@ export default function Skills() {
       <style>{`
         @keyframes blink { 50% { opacity: 0; } }
         @keyframes waveGlow { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+        @keyframes skills-circle-rotate { to { transform: rotate(360deg); } }
+        .skills-circle-type {
+          position: absolute;
+          top: -10px;
+          left: -10px;
+          width: 120px;
+          height: 120px;
+          overflow: visible;
+          pointer-events: none;
+          animation: skills-circle-rotate 36s linear infinite;
+        }
+        .skills-circle-type text {
+          fill: rgba(248,245,240,0.42);
+          font: 500 4.5px var(--font-body, monospace);
+          letter-spacing: 1px;
+        }
         #skills { background: #171827; }
       `}</style>
 
@@ -509,13 +715,8 @@ export default function Skills() {
           overflow: 'hidden',
         }}
       >
+        <SkillsGradientAscii />
         <NoiseCanvas />
-
-        <div style={{
-          position: 'absolute', inset: 0,
-          backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.2) 2px, rgba(0,0,0,0.2) 4px)',
-          pointerEvents: 'none', zIndex: 2,
-        }} />
 
         <Particles />
 
@@ -545,7 +746,7 @@ export default function Skills() {
             initial={{ opacity: 0, y: 15 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.15 }}
-            style={{ fontSize: '0.95rem', color: 'rgba(245,242,237,0.6)', lineHeight: 1.7, fontWeight: 400, marginTop: '1rem' }}
+            style={{ fontSize: '0.95rem', color: 'rgba(245,242,237,0.74)', lineHeight: 1.7, fontWeight: 400, marginTop: '1rem' }}
           >
             These are some of the technologies and tools I've been working with recently. I'm always eager to learn new skills and expand my toolkit, so this list is constantly evolving as I explore new areas in development and design. 
           </motion.p>

@@ -14,29 +14,15 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
-        <About />
         <Work />
-        <Skills />
+        <About />
         <Experience />
+        <Skills />
         <Contact />
       </main>
-      <footer className="site-footer" style={{
-        background: 'var(--ink)', padding: '1.8rem 3rem',
-        borderTop: '1px solid rgba(255,255,255,0.06)',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-      }}>
-        <span style={{
-          fontFamily: 'var(--font-display)', fontSize: '0.85rem',
-          fontWeight: 800, color: 'var(--paper)', letterSpacing: '-0.01em',
-        }}>
-          Pablo García Pérez
-        </span>
-        <span style={{
-          fontSize: '0.62rem', letterSpacing: '0.12em',
-          textTransform: 'uppercase', color: 'rgba(245,242,237,0.25)',
-        }}>
-          © 2026 — Diseñado con intención
-        </span>
+      <footer className="site-footer">
+        <span>Pablo García Pérez <i>—</i> Creative developer</span>
+        <span>© 2026 · Designed with rhythm</span>
       </footer>
     </>
   )

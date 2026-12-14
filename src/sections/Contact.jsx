@@ -230,11 +230,11 @@ export default function Contact() {
       <style>{`
         .contact-section {
           position: relative;
-          background-color: #0a0a0a;
+          background-color: var(--ink);
           color: #ffffff;
           padding: 8rem 2rem;
           overflow: hidden;
-          font-family: system-ui, -apple-system, sans-serif;
+          font-family: var(--font-body, sans-serif);
         }
 
         /* Efecto de ruido analógico */
@@ -253,7 +253,7 @@ export default function Contact() {
           right: -10%;
           width: 600px;
           height: 600px;
-          background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+          background: radial-gradient(circle, rgba(184, 167, 255, 0.16) 0%, transparent 70%);
           border-radius: 50%;
           pointer-events: none;
         }
@@ -289,11 +289,12 @@ export default function Contact() {
         .contact-tag span {
           width: 6px;
           height: 6px;
-          background-color: #4f46e5;
+          background-color: var(--accent);
           border-radius: 50%;
         }
 
         .contact-heading {
+          font-family: var(--font-display, sans-serif);
           font-size: 4.5rem;
           font-weight: 800;
           line-height: 1.1;
@@ -379,7 +380,7 @@ export default function Contact() {
           position: absolute;
           width: 90px;
           height: 90px;
-          background-color: #4f46e5;
+          background-color: var(--accent);
           border-radius: 50%;
           display: flex;
           flex-direction: column;
@@ -424,7 +425,7 @@ export default function Contact() {
           padding: 1.25rem 1.5rem;
           background: rgba(255, 255, 255, 0.02);
           border: 1px solid rgba(255, 255, 255, 0.05);
-          border-radius: 8px;
+          border-radius: 0;
           text-decoration: none;
           color: inherit;
           overflow: hidden;
@@ -433,7 +434,7 @@ export default function Contact() {
         .track-hover {
           position: absolute;
           inset: 0;
-          background: linear-gradient(90deg, rgba(79, 70, 229, 0.1), transparent);
+          background: linear-gradient(90deg, rgba(184, 167, 255, 0.12), transparent);
           transform-origin: left;
           z-index: 0;
         }
@@ -461,7 +462,7 @@ export default function Contact() {
 
         .track-number {
           font-size: 0.9rem;
-          color: #6366f1;
+          color: var(--accent);
           font-family: monospace;
         }
 
@@ -489,7 +490,7 @@ export default function Contact() {
 
         .track-arrow {
           font-size: 1.2rem;
-          color: #6366f1;
+          color: var(--accent);
         }
 
         .track-progress {
@@ -498,7 +499,7 @@ export default function Contact() {
           left: 0;
           right: 0;
           height: 2px;
-          background-color: #6366f1;
+          background-color: var(--accent);
           transform-origin: left;
         }
       `}</style>
